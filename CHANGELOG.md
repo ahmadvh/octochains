@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+#### Quadratic-time JSON extraction (CWE-407)
+`parse_and_validate_json()` could take seconds to minutes on malformed LLM output: a 256 KiB run of `{` took about 28 s, and many unclosed ```` ``` ```` fences hit the same pattern in the fenced-block regex. The trailing-comma repair is now applied once to the whole text instead of to every candidate suffix, the fenced-block lookup is linear, and input is capped at `MAX_JSON_INPUT_CHARS` (1,000,000) with at most `MAX_JSON_CANDIDATES` (1,000) start positions tried. Behaviour for valid outputs is unchanged. Reported via responsible disclosure.
+
+### Fixed
+
+#### Deeply nested JSON raised `RecursionError`
+Absurdly nested output now raises the documented `ValueError` instead of letting `RecursionError` escape to the caller.
+
 ## [0.7.0] - 2026-08-07
  
 ### Added
